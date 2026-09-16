@@ -42,7 +42,10 @@ class SiteUpdateRun extends BuildTask
         // allow the database to be around for longer
         DB::query('SET SESSION wait_timeout=1200;');
         // clear out old recipes and tasks still running...
-        WorkOutWhatToRunNext::clean_up_old_recipes_and_tasks_still_running();
+        $messages = WorkOutWhatToRunNext::clean_up_old_recipes_and_tasks_still_running();
+        foreach ($messages as $message) {
+            echo PHP_EOL . $message . PHP_EOL;
+        }
         $forceRun = false;
         // recipe already set ...
         if (! $this->recipe) {
