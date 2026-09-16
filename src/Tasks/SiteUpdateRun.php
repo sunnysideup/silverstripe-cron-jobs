@@ -2,13 +2,12 @@
 
 namespace Sunnysideup\CronJobs\Tasks;
 
-use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
-use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
-use Sunnysideup\CronJobs\Recipes\Entries\CustomRecipe;
-use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
+use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
+use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
 use Sunnysideup\CronJobs\Recipes\Entries\CleanUpSiteUpdatesRecipe;
+use Sunnysideup\CronJobs\Recipes\Entries\CustomRecipe;
 
 class SiteUpdateRun extends BuildTask
 {
@@ -42,6 +41,8 @@ class SiteUpdateRun extends BuildTask
         error_reporting(E_ERROR | E_PARSE);
         // allow the database to be around for longer
         DB::query('SET SESSION wait_timeout=1200;');
+        // clear out old recipes and tasks still running...
+        WorkOutWhatToRunNext::clean_up_old_recipes_and_tasks_still_running();
         $forceRun = false;
         // recipe already set ...
         if (! $this->recipe) {
@@ -90,8 +91,11 @@ class SiteUpdateRun extends BuildTask
     protected function doTheActualRun($request, bool $forceRun = false): bool
     {
         if (!class_exists($this->recipe)) {
-            DB::alteration_message('Could not find Recipe, using CustomRecipe!', 'deleted');
-            $this->recipe = CustomRecipe::class;
+            $this->recipe = WorkOutWhatToRunNext::get_recipe_from_code($this->recipe, true);
+            if (! class_exists($this->recipe)) {
+                DB::alteration_message('Could not find Recipe, using ' . $this->recipe, 'deleted');
+                $this->recipe = CustomRecipe::class;
+            }
         }
         $className = $this->recipe;
         $obj = $className::inst();

@@ -28,6 +28,23 @@ class WorkOutWhatToRunNext
 
         return $array;
     }
+    public static function get_recipe_from_code(string $type, ?bool $includeCustom = false): string
+    {
+        $classes = ClassInfo::subClassesFor(SiteUpdateRecipeBaseClass::class, false);
+        $array = [];
+        foreach ($classes as $class) {
+            if ($class !== CustomRecipe::class || $includeCustom) {
+                $obj = $class::inst();
+                if (strtolower($obj->getType()) === strtolower($type)) {
+                    return $class;
+                }
+            }
+        }
+
+        return '';
+    }
+
+
     public static function get_recipe_steps(): array
     {
         $classes = ClassInfo::subClassesFor(SiteUpdateRecipeStepBaseClass::class, false);
@@ -61,6 +78,42 @@ class WorkOutWhatToRunNext
             echo 'No recipes to run';
         }
         return null;
+    }
+
+
+    public static function clean_up_old_recipes_and_tasks_still_running(?bool $clearAll = false): array
+    {
+        $messages = ['Cleaning up really old recipes and tasks still running'];
+        $array = [
+            SiteUpdate::class => Config::inst()->get(SiteUpdateRecipeBaseClass::class, 'max_execution_minutes_recipes'),
+            SiteUpdateStep::class => Config::inst()->get(SiteUpdateRecipeBaseClass::class, 'max_execution_minutes_steps'),
+        ];
+        foreach ($array as $className => $minutes) {
+            if ($clearAll) {
+                $filter = [
+                    'Stopped' => false,
+                ];
+            } else {
+                $mustBeCreatedBeforeDate = date(
+                    'Y-m-d H:i:s',
+                    strtotime('-' . $minutes . ' minutes')
+                );
+                $filter = [
+                    'Stopped' => false,
+                    'Created:LessThan' => $mustBeCreatedBeforeDate,
+                ];
+            }
+
+            $logs = $className::get()->filter($filter);
+            foreach ($logs as $log) {
+                $messages[] = 'Found: -- ' . $log->getTitle() . ' with ID ' . $log->ID . '  -- ... marking as NotCompleted as it has taken too long!.';
+                $log->Status = 'NotCompleted';
+                $log->Stopped = true;
+                $log->HasErrors = true;
+                $log->write();
+            }
+        }
+        return $messages;
     }
 
 

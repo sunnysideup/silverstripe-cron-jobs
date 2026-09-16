@@ -4,11 +4,12 @@ namespace Sunnysideup\CronJobs\RecipeSteps\Finalise;
 
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
-use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateNote;
+use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
 use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
+use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateNote;
 use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateStepNote;
+use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
+use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
 use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
@@ -98,7 +99,7 @@ class CleanUpSiteUpdatesStep extends SiteUpdateRecipeStepBaseClass
                         'Y-m-d H:i:s',
                         strtotime('-' . $this->Config()->max_minutes_without_sign_of_life . ' minutes')
                     ),
-                    ]
+                ]
             );
             if ($siteUpdates->exists()) {
                 foreach ($siteUpdates as $siteUpdate) {
@@ -127,37 +128,11 @@ class CleanUpSiteUpdatesStep extends SiteUpdateRecipeStepBaseClass
         $this->logAnything('Deleted '.$deleted .' files older than ' . $days . ' days. Total files '.count($files).' present.');
     }
 
-    protected function cleanupOldRecipesAndTasksStillRunning(?bool $clearAll = false)
+    public function cleanupOldRecipesAndTasksStillRunning(?bool $clearAll = false)
     {
-        $this->logAnything('Cleaning up really old recipes and tasks still running');
-        $array = [
-            SiteUpdate::class => Config::inst()->get(SiteUpdateRecipeBaseClass::class, 'max_execution_minutes_recipes'),
-            SiteUpdateStep::class => Config::inst()->get(SiteUpdateRecipeBaseClass::class, 'max_execution_minutes_steps'),
-        ];
-        foreach ($array as $className => $minutes) {
-            if ($clearAll) {
-                $filter = [
-                    'Stopped' => false,
-                ];
-            } else {
-                $mustBeCreatedBeforeDate = date(
-                    'Y-m-d H:i:s',
-                    strtotime('-' . $minutes . ' minutes')
-                );
-                $filter = [
-                    'Stopped' => false,
-                    'Created:LessThan' => $mustBeCreatedBeforeDate,
-                ];
-            }
-
-            $logs = $className::get()->filter($filter);
-            foreach ($logs as $log) {
-                $log->logAnything('Found: -- ' . $log->getTitle() . ' with ID ' . $log->ID . '  -- ... marking as NotCompleted as it has taken too long!.');
-                $log->Status = 'NotCompleted';
-                $log->Stopped = true;
-                $log->HasErrors = true;
-                $log->write();
-            }
+        $messages = WorkOutWhatToRunNext::clean_up_old_recipes_and_tasks_still_running($clearAll);
+        foreach ($messages as $message) {
+            $this->logAnything($message);
         }
     }
 }
