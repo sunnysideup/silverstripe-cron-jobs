@@ -11,6 +11,7 @@ use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\ArrayList;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
+use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use Sunnysideup\CronJobs\Admin\SiteUpdatesAdmin;
@@ -81,6 +82,10 @@ class SiteUpdateController extends Controller
 
     public function runstep($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->runClassFromRequest($request);
         $link = Injector::inst()->get(SiteUpdatesAdmin::class)->getLinkForModelClass(SiteUpdateRunNext::class);
         return $this->redirect($link);
@@ -88,6 +93,10 @@ class SiteUpdateController extends Controller
 
     public function runrecipe($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->content = $this->runClassFromRequest($request);
         $link = Injector::inst()->get(SiteUpdatesAdmin::class)->getLinkForModelClass(SiteUpdateRunNext::class);
         return $this->redirect($link);
@@ -95,6 +104,10 @@ class SiteUpdateController extends Controller
 
     public function stopsiteupdates($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->setUpdatesOnOrOff(true);
 
         return [];
@@ -102,22 +115,45 @@ class SiteUpdateController extends Controller
 
     public function startsiteupdates($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->setUpdatesOnOrOff(false);
 
         return [];
     }
 
 
+    /**
+     * These actions change things and are triggered by a link: they need to carry a valid security token (CSRF).
+     *
+     * @return null|\SilverStripe\Control\HTTPResponse null if all is fine
+     */
+    protected function checkSecurityToken(HTTPRequest $request)
+    {
+        if (Director::is_cli() || SecurityToken::inst()->checkRequest($request)) {
+            return null;
+        }
+
+        return $this->httpError(400, 'Invalid or missing security token. Please go back and use the link on the review page.');
+    }
+
     public function EmergencyLinks()
     {
         $array = $this->config()->get('emergency_array');
         $doSet = new ArrayList();
         foreach ($array as $key => $item) {
+            $link = $item['Link'];
+            if (in_array($link, ['startsiteupdates', 'stopsiteupdates'], true)) {
+                $link = SecurityToken::inst()->addToUrl($link);
+            }
+
             $doSet->push(
                 new ArrayData(
                     [
                         'Title' => $item['Title'],
-                        'Link' => $item['Link'],
+                        'Link' => $link,
                         'Description' => $item['Description'] ?? '',
                     ]
                 )
