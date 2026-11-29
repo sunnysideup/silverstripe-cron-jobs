@@ -15,8 +15,8 @@
   "require": {
     "silverstripe/framework": "^6.3.10",
     "silverstripe/admin": "^3.0",
-    "sunnysideup/cms-niceties": "^7.0",
-    "sunnysideup/yes-no-any-filter": "^5.0"
+    "sunnysideup/cms-niceties": "dev-main",
+    "sunnysideup/yes-no-any-filter": "dev-main"
   },
   "autoload": {
     "psr-4": {
