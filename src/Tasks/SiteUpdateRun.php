@@ -2,6 +2,10 @@
 
 namespace Sunnysideup\CronJobs\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
@@ -11,16 +15,16 @@ use Sunnysideup\CronJobs\Recipes\Entries\CustomRecipe;
 
 class SiteUpdateRun extends BuildTask
 {
-    protected $title = 'Run Site Updates';
+    protected string $title = 'Run Site Updates';
 
-    protected $description = '
+    protected static string $description = '
         Build Task to communicate with the SiteUpdateRecipeBaseClass classes.
         Runs any SiteUpdateRunNext objects (to be deleted afterwards).
         If none, then runs the item set through the recipe "GET" variable. ';
 
     protected ?string $recipe = '';
 
-    private static $segment = 'site-update-run';
+    protected static string $commandName = 'site-update-run';
 
 
     public function setRecipe(string $recipe): self
@@ -36,7 +40,7 @@ class SiteUpdateRun extends BuildTask
      * @param mixed $request
      * @return void
      */
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         error_reporting(E_ERROR | E_PARSE);
         // allow the database to be around for longer
@@ -49,10 +53,10 @@ class SiteUpdateRun extends BuildTask
         $forceRun = false;
         // recipe already set ...
         if (! $this->recipe) {
-            if ($request->getVar('recipe')) {
+            if ($input->getOption('recipe')) {
                 // get variable
                 $forceRun = true;
-                $this->recipe = (string) $request->getVar('recipe');
+                $this->recipe = (string) $input->getOption('recipe');
             }
         }
         if (!$this->recipe) {
@@ -89,6 +93,7 @@ class SiteUpdateRun extends BuildTask
                 echo PHP_EOL . 'NOTHING HAS BEEN RUN' .  PHP_EOL;
             }
         }
+        return Command::SUCCESS;
     }
 
     protected function doTheActualRun($request, bool $forceRun = false): bool
@@ -107,9 +112,12 @@ class SiteUpdateRun extends BuildTask
                 $obj->setIgnoreAll(true);
             }
             return $obj->run($request);
-        } else {
-            user_error('Could not inst() class ' . $this->recipe);
         }
+        user_error('Could not inst() class ' . $this->recipe);
         return false;
+    }
+    public function getOptions(): array
+    {
+        return [new InputOption('recipe', null, InputOption::VALUE_NONE, 'do something specific')];
     }
 }

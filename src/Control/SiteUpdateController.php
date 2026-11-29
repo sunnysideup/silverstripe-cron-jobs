@@ -2,17 +2,16 @@
 
 namespace Sunnysideup\CronJobs\Control;
 
-use PageController;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use Sunnysideup\CronJobs\Admin\SiteUpdatesAdmin;
 use Sunnysideup\CronJobs\Analysis\AnalysisBaseClass;
@@ -164,12 +163,12 @@ class SiteUpdateController extends Controller
 
     public function AnalysisLinks()
     {
-        return AnalysisBaseClass::my_child_links()->sort('Title');
+        return AnalysisBaseClass::my_child_links()->sort(['Title' => 'ASC']);
     }
 
     public function RecipeLinks()
     {
-        return SiteUpdateRecipeBaseClass::my_child_links()->sort('Title');
+        return SiteUpdateRecipeBaseClass::my_child_links()->sort(['Title' => 'ASC']);
     }
 
     public function StepLinks()

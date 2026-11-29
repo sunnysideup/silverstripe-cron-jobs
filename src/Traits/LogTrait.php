@@ -7,20 +7,16 @@ use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
 use Sunnysideup\CronJobs\Admin\SiteUpdatesAdmin;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\ReadonlyField;
 use Sunnysideup\CMSNiceties\Forms\CMSNicetiesLinkButton;
 use InvalidArgumentException;
 use RuntimeException;
 use SilverStripe\Control\Controller;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
-use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\GridField\GridFieldAddExistingAutocompleter;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\ORM\FieldType\DBDatetime;
-use Sunnysideup\CronJobs\Api\BashColours;
 use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateNote;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
@@ -382,6 +378,7 @@ trait LogTrait
             $error->$relFieldName = $this->ID;
             $error->write();
         }
+        return null;
     }
 
     public function logFilePath(): string

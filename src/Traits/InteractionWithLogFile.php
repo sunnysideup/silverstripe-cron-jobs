@@ -46,11 +46,6 @@ trait InteractionWithLogFile
     protected function hasErrorInLog(string $contents): bool
     {
         $needles = ['[Emergency]', '[Error]', '[CRITICAL]', '[ALERT]', '[ERROR]'];
-        foreach ($needles as $needle) {
-            if (strpos($contents, $needle) !== false) {
-                return true;
-            }
-        }
-        return false;
+        return array_any($needles, fn($needle) => str_contains($contents, $needle));
     }
 }

@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunnysideup\CronJobs\RecipeSteps\Test;
 
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
+use RuntimeException;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 
 class TestRecipeStep3 extends SiteUpdateRecipeStepBaseClass
@@ -18,11 +20,10 @@ class TestRecipeStep3 extends SiteUpdateRecipeStepBaseClass
         $this->logAnything($this->log->ID . '_'. (string) $this->log->ClassName);
         $this->logAnything('Attempts: '.$this->log->Attempts);
         if ((int) $this->log->Attempts === (int) 1) {
-            user_error('This is an error', E_USER_ERROR);
+            throw new RuntimeException('This is an error');
             die('This is a die. If you run it again, it should bypass this on attempt 2.');
-        } else {
-            return 0;
         }
+        return 0;
     }
 
 

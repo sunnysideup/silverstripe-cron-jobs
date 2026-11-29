@@ -2,26 +2,32 @@
 
 namespace Sunnysideup\CronJobs\View;
 
-use Respect\Validation\Rules\Unique;
+use SilverStripe\Model\ModelData;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Core\Convert;
-use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\FieldType\DBHTMLText;
-use SilverStripe\View\ArrayData;
-use SilverStripe\View\ViewableData;
 
-class Graph extends ViewableData
+class Graph extends ModelData
 {
     private static $height_per_set_in_pixels = 40;
+
     private static $top_bottom_margin_in_pixels = 3;
+
     private static $left_margin_percentage_for_titles = 3;
+
     private static $left_padding_percentage_for_titles = 20;
+
     private static $default_start_date = '-24 hours';
+
     private static $default_end_date = 'now';
+
     protected array $sets;
 
     protected int $startDate;
+
     protected int $endDate;
+
     protected string $title;
 
     public function __construct()
@@ -66,7 +72,7 @@ class Graph extends ViewableData
      * ```
      * @param string $title
      * @param array $set
-     * @return \Sunnysideup\CronJobs\View\Graph
+     * @return Graph
      */
     public function setSets(array $sets): self
     {
@@ -84,7 +90,7 @@ class Graph extends ViewableData
      * ```
      * @param string $title
      * @param array $set
-     * @return \Sunnysideup\CronJobs\View\Graph
+     * @return Graph
      */
     public function addSet(string $title, array $set): self
     {
@@ -190,9 +196,6 @@ class Graph extends ViewableData
 
     public function Title(): string
     {
-        if (isset($this->title)) {
-            return $this->title;
-        }
-        return 'Activity between ' . date('d-m-Y, H:i', $this->startDate) . ' AND ' . date('d-m-Y, H:i', $this->endDate);
+        return $this->title ?? 'Activity between ' . date('d-m-Y, H:i', $this->startDate) . ' AND ' . date('d-m-Y, H:i', $this->endDate);
     }
 }

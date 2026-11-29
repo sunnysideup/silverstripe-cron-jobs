@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\CronJobs\Admin;
 
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\Injector\Injector;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
@@ -10,9 +11,7 @@ use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use SilverStripe\Admin\ModelAdmin;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
 use SilverStripe\Forms\LiteralField;
-use SilverStripe\ORM\ArrayList;
 use Sunnysideup\CronJobs\Api\SiteUpdatesToGraph;
-use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
 use Sunnysideup\CronJobs\Control\SiteUpdateController;
 use Sunnysideup\CronJobs\Forms\CustomGridFieldDataColumns;
 use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateNote;

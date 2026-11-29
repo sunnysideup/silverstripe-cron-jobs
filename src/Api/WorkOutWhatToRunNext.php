@@ -4,7 +4,6 @@ namespace Sunnysideup\CronJobs\Api;
 
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Injector\Injector;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Recipes\Entries\CustomRecipe;
@@ -28,6 +27,7 @@ class WorkOutWhatToRunNext
 
         return $array;
     }
+
     public static function get_recipe_from_code(string $type, ?bool $includeCustom = false): string
     {
         $classes = ClassInfo::subClassesFor(SiteUpdateRecipeBaseClass::class, false);
@@ -69,7 +69,7 @@ class WorkOutWhatToRunNext
         }
         // if any of them are over then return task that is over by the most
         // else return the last candidate.
-        if (! empty($candidates)) {
+        if ($candidates !== []) {
             asort($candidates);
             $candidateKeys = array_keys($candidates);
             return array_pop($candidateKeys);

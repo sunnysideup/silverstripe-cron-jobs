@@ -2,8 +2,6 @@
 
 namespace Sunnysideup\CronJobs\RecipeSteps\Finalise;
 
-use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Injector\Injector;
 use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
 use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
 use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateNote;
@@ -11,7 +9,6 @@ use Sunnysideup\CronJobs\Model\Logs\Notes\SiteUpdateStepNote;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
-use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 
 class CleanUpSiteUpdatesStep extends SiteUpdateRecipeStepBaseClass

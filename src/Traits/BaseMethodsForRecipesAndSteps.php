@@ -2,7 +2,8 @@
 
 namespace Sunnysideup\CronJobs\Traits;
 
-use InvalidArgumentException;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use RuntimeException;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
@@ -13,12 +14,10 @@ use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\ORM\FieldType\DBField;
-use SilverStripe\View\ArrayData;
 use Sunnysideup\CronJobs\Api\Converters;
 use Sunnysideup\CronJobs\Api\SysLoads;
 
@@ -52,7 +51,7 @@ trait BaseMethodsForRecipesAndSteps
 
         $obj = SiteUpdateRunNext::create([
             'RecipeOrStep' => $recipeOrStep,
-            'RunnerClassName' => get_class($obj),
+            'RunnerClassName' => $obj::class,
         ]);
         $obj->write();
     }
@@ -155,9 +154,8 @@ trait BaseMethodsForRecipesAndSteps
         }
         if ($asTs) {
             return 0;
-        } else {
-            return 'Never Ran Successfully';
         }
+        return 'Never Ran Successfully';
     }
 
     public function listOfLogsForThisRecipeOrStep(): ?DataList
@@ -273,7 +271,7 @@ trait BaseMethodsForRecipesAndSteps
         if ($list && $list->exists()) {
             $filter = ['Stopped' => false];
             if ($excludeMe && $this->log?->ID) {
-                $filter = $filter + ['ID' => $this->log->ID];
+                $filter += ['ID' => $this->log->ID];
             }
             $list = $list->filter($filter);
             return $list->exists();
@@ -291,7 +289,7 @@ trait BaseMethodsForRecipesAndSteps
     {
         if ($this instanceof SiteUpdateRecipeBaseClass) {
             $array = $this->canRunHoursOfTheDayClean();
-            if (empty($array)) {
+            if ($array === []) {
                 return 'any time';
             }
             return $this->summariseHours($array);
@@ -434,7 +432,7 @@ trait BaseMethodsForRecipesAndSteps
             $this->mySiteUpdateID = (int) $this->log->ID;
             $this->log->NumberOfStepsExpectecToRun = count($this->getProposedSteps());
         } else {
-            user_error('No SiteUpdateID provided and this is not a SiteUpdate class.', E_USER_ERROR);
+            throw new RuntimeException('No SiteUpdateID provided and this is not a SiteUpdate class.');
         }
         $id = $this->log->write();
         return $id;

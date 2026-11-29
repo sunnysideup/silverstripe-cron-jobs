@@ -50,7 +50,7 @@ class SiteUpdateConfig extends DataObject
 
     public static function inst(): SiteUpdateConfig
     {
-        if (! self::$me) {
+        if (!self::$me instanceof \Sunnysideup\CronJobs\Model\SiteUpdateConfig) {
             self::$me = SiteUpdateConfig::get()->first();
         }
         return self::$me;
@@ -155,7 +155,7 @@ class SiteUpdateConfig extends DataObject
         if (! file_exists($folderPath)) {
             try {
                 mkdir($folderPath);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 //do nothing
             }
         }

@@ -2,8 +2,6 @@
 
 namespace Sunnysideup\CronJobs\Traits;
 
-use InvalidArgumentException;
-use RuntimeException;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Security\SecurityToken;

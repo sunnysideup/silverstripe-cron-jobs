@@ -2,21 +2,15 @@
 
 namespace Sunnysideup\CronJobs\Recipes;
 
-use InvalidArgumentException;
-use RuntimeException;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
-use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use Sunnysideup\CronJobs\Api\Converters;
 use Sunnysideup\CronJobs\Api\SysLoads;
-use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 use Sunnysideup\CronJobs\Traits\BaseMethodsForAllRunners;
@@ -45,6 +39,7 @@ abstract class SiteUpdateRecipeBaseClass
     private static $max_number_of_attempts = 7;
 
     abstract public function getType(): string;
+
     abstract public function getDescription(): string;
 
     abstract public function canRun(): bool;
@@ -58,6 +53,7 @@ abstract class SiteUpdateRecipeBaseClass
     abstract public function maxIntervalInMinutesBetweenRuns(): int;
 
     abstract public function runEvenIfUpdatesAreStopped(): bool;
+
     /**
      * @var mixed[]
      */
@@ -70,7 +66,7 @@ abstract class SiteUpdateRecipeBaseClass
         $hoursOfTheDay = $this->canRunHoursOfTheDay();
         sort($hoursOfTheDay, SORT_NUMERIC);
 
-        if (empty($hoursOfTheDay) && $fill) {
+        if ($hoursOfTheDay === [] && $fill) {
             // If no specific hours are defined, assume the job can run anytime
             $hoursOfTheDay = range(0, 23); // Full 24 hours
         }
@@ -178,6 +174,7 @@ abstract class SiteUpdateRecipeBaseClass
         ]);
         return (int) $last24Hours->count();
     }
+
     public function getExpectedMinimumEntriesPer24Hours(): float
     {
         // note that we turn min and max around here!
@@ -265,8 +262,8 @@ abstract class SiteUpdateRecipeBaseClass
             // Normalize the runs to a per-24-hour scale (since we're iterating through each hour as a starting point)
             // return $testHour;
             $divider = $testHour / 24;
-            $minRuns = $minRuns / $divider;
-            $maxRuns = $maxRuns / $divider;
+            $minRuns /= $divider;
+            $maxRuns /= $divider;
 
             $this->expectedMinimumOrMaximumEntriesPer24HoursCache = [
                 'min' => $minRuns,
@@ -317,7 +314,8 @@ abstract class SiteUpdateRecipeBaseClass
                             if ($this->canRunNowBasedOnWhatElseIsRunning($verbose)) {
                                 if ($this->canRunNowBasedOnSysLoad($verbose)) {
                                     return true;
-                                } elseif ($verbose || $returnReason) {
+                                }
+                                if ($verbose || $returnReason) {
                                     $whyNot = 'of system load';
                                 }
                             } elseif ($verbose || $returnReason) {
@@ -353,10 +351,7 @@ abstract class SiteUpdateRecipeBaseClass
         }
         $hourOfDay = $this->getCurrentHour();
         $hoursOfTheDay = $this->canRunHoursOfTheDayClean();
-        if (empty($hoursOfTheDay) || in_array($hourOfDay, $hoursOfTheDay)) {
-            return true;
-        }
-        return false;
+        return $hoursOfTheDay === [] || in_array($hourOfDay, $hoursOfTheDay);
     }
 
     public function IsThereEnoughTimeSinceLastRun(): bool
@@ -371,16 +366,14 @@ abstract class SiteUpdateRecipeBaseClass
         // echo "diff: $diff\n";
         // echo "lastRunTs: $lastRunTs\n";
         // echo "now: $now\n";
-        if ($diffInMinutes > $this->minIntervalInMinutesBetweenRuns()) {
-            return true;
-        }
-        return false;
+        return $diffInMinutes > $this->minIntervalInMinutesBetweenRuns();
     }
 
     public function overTimeSinceLastRunNice(): string
     {
         return $this->secondsToTime($this->overTimeSinceLastRun() * 60);
     }
+
     public function IsoverTimeSinceLastRun(): bool
     {
         return $this->overTimeSinceLastRun() > 0;
@@ -399,7 +392,7 @@ abstract class SiteUpdateRecipeBaseClass
     public function overTimeSinceLastRun(): int
     {
         $canRunHoursOfTheDay = $this->canRunHoursOfTheDayClean();
-        if (in_array($this->getCurrentHour(), $canRunHoursOfTheDay) || empty($canRunHoursOfTheDay)) {
+        if (in_array($this->getCurrentHour(), $canRunHoursOfTheDay) || $canRunHoursOfTheDay === []) {
             $lastRunTs = $this->LastCompleted(true);
             $nowTs = time();
             $diff = round(($nowTs - $lastRunTs) / 60);
@@ -423,11 +416,11 @@ abstract class SiteUpdateRecipeBaseClass
         //     $this->logAnything(
         //         '-- Another version is currently running ? '. ($this->AnotherVersionIsCurrentlyRunning() ? 'YES' : 'NO').'.'
         //     );
-
         // }
         if ($this->IsAnythingRunning($verbose) === false) {
             return true;
-        } elseif ($this->canRunAtTheSameTimeAsOtherRecipes() || $this->ignoreWhatElseIsRunning) {
+        }
+        if ($this->canRunAtTheSameTimeAsOtherRecipes() || $this->ignoreWhatElseIsRunning) {
             // two of the same should never run
             return $this->AnotherVersionIsCurrentlyRunning() === false;
         }
@@ -455,12 +448,10 @@ abstract class SiteUpdateRecipeBaseClass
             $ramLoad =  SysLoads::get_ram_usage_as_percent_of_total_available();
             if ($ramLoad < Config::inst()->get(static::class, 'ram_load_max')) {
                 return true;
-            } else {
-                return 'RAM load is too high: ' . $ramLoad;
             }
-        } else {
-            return 'System load is too high: ' . implode(', ', $sysLoad);
+            return 'RAM load is too high: ' . $ramLoad;
         }
+        return 'System load is too high: ' . implode(', ', $sysLoad);
     }
 
 
@@ -566,7 +557,7 @@ abstract class SiteUpdateRecipeBaseClass
 
                 $obj->startLog($updateID);
                 $alreadyRan = false;
-                if ($this->myNotCompletePreviousRecipeLog) {
+                if ($this->myNotCompletePreviousRecipeLog instanceof SiteUpdate) {
                     $this->logAnything('Checking if this step was already started in a previous run of this recipe.');
                     if ($this->myNotCompletePreviousRecipeLog->hasCompletedStep($className)) {
                         $obj->stopLog(0, 'Skipped', 'This step was already completed in a previous run of this recipe.');
@@ -596,14 +587,12 @@ abstract class SiteUpdateRecipeBaseClass
                 $this->logHeader('--- Finished ' . $obj->getTitle());
 
                 return $obj;
-            } else {
-                $this->logAnything('Not allowed to run: ' . $className . ' as a step');
-                return null;
             }
-        } else {
-            $this->logAnything('Could not find: ' . $className . ' as a step', 'deleted');
+            $this->logAnything('Not allowed to run: ' . $className . ' as a step');
             return null;
         }
+        $this->logAnything('Could not find: ' . $className . ' as a step', 'deleted');
+        return null;
     }
 
     public function getLogClassName(): string

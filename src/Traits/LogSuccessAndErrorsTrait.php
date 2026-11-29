@@ -2,11 +2,11 @@
 
 namespace Sunnysideup\CronJobs\Traits;
 
+use Exception;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
 use SilverStripe\Control\Director;
-use SilverStripe\ORM\DataObjectInterface;
 use Sunnysideup\CronJobs\Api\SysLoads;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
 use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
@@ -61,6 +61,7 @@ trait LogSuccessAndErrorsTrait
     }
 
     protected static int $seconds_since_last_log_entry = 0;
+
     protected static int $seconds_since_log_update = 0;
 
     private const SECONDS_BETWEEN_PINGS = 60;
@@ -157,7 +158,7 @@ trait LogSuccessAndErrorsTrait
             $message .= PHP_EOL;
             try {
                 file_put_contents($logFilePath, $message, FILE_APPEND);
-            } catch (\Exception $e) {
+            } catch (Exception) {
                 echo 'COULD NOT LOG' . $message . PHP_EOL;
                 // do nothing
             }

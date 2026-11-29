@@ -16,7 +16,7 @@ class SysLoads
                 $cores = (int) shell_exec('nproc');
                 try {
                     $cores = (int) shell_exec('nproc');
-                } catch (RuntimeException | InvalidArgumentException $e) {
+                } catch (RuntimeException | InvalidArgumentException) {
                     $cores = 1;
                 }
                 if ($asPercentages) {
@@ -32,7 +32,7 @@ class SysLoads
                     ($load[2] ?? 0) / $cores,
                 ];
             }
-        } catch (RuntimeException | InvalidArgumentException $e) {
+        } catch (RuntimeException | InvalidArgumentException) {
             // do nothing
         }
         if ($asPercentages) {
@@ -65,7 +65,7 @@ class SysLoads
             }
 
             foreach ($output as $line) {
-                if (strpos($line, 'Mem:') === 0) {
+                if (str_starts_with($line, 'Mem:')) {
                     $parts = preg_split('/\s+/', $line);
                     $total = (int) $parts[1]; // Total memory in MB
                     $available = (int) $parts[6]; // Available memory in MB
@@ -77,7 +77,7 @@ class SysLoads
                     return $asPercentage ? self::float_2_percentage($v) : 0;
                 }
             }
-        } catch (RuntimeException | InvalidArgumentException $e) {
+        } catch (RuntimeException | InvalidArgumentException) {
             // do nothing
         }
 
