@@ -8,4 +8,4 @@ SilverStripe\Control\Director:
     'admin/site-update-review//$Action/$ID/$OtherID':
       Controller: 'Sunnysideup\CronJobs\Control\SiteUpdateController'
       Permissions:
-        CMS_ACCESS: CMS_ACCESS
+        CMS_ACCESS: ADMIN

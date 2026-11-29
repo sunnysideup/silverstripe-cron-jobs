@@ -42,6 +42,11 @@ class SiteUpdateRun extends BuildTask
         error_reporting(E_ERROR | E_PARSE);
         // allow the database to be around for longer
         DB::query('SET SESSION wait_timeout=1200;');
+        // clear out old recipes and tasks still running...
+        $messages = WorkOutWhatToRunNext::clean_up_old_recipes_and_tasks_still_running();
+        foreach ($messages as $message) {
+            echo PHP_EOL . $message . PHP_EOL;
+        }
         $forceRun = false;
         // recipe already set ...
         if (!$this->recipe && $input->getOption('recipe')) {
@@ -92,8 +97,11 @@ class SiteUpdateRun extends BuildTask
     protected function doTheActualRun(InputInterface $input, PolyOutput $output, bool $forceRun = false): bool
     {
         if (!class_exists($this->recipe)) {
-            $output->writeln('Could not find Recipe, using CustomRecipe!');
-            $this->recipe = CustomRecipe::class;
+            $this->recipe = WorkOutWhatToRunNext::get_recipe_from_code($this->recipe, true);
+            if (! class_exists($this->recipe)) {
+                $output->writeln('Could not find Recipe, using CustomRecipe!');
+                $this->recipe = CustomRecipe::class;
+            }
         }
 
         $className = $this->recipe;

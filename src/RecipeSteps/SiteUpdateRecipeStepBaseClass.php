@@ -67,7 +67,8 @@ abstract class SiteUpdateRecipeStepBaseClass
         // are updates running at all?
         if ($this->canRun()) {
             return true;
-        } elseif ($verbose) {
+        }
+        if ($verbose) {
             $this->logAnything('Can not run ' . $this->getType() . ' because canRun returned FALSE');
         }
 

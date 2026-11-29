@@ -3,19 +3,19 @@
 namespace Sunnysideup\CronJobs\Recipes;
 
 use SilverStripe\Model\List\ArrayList;
-use SilverStripe\Core\Config\Configurable;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
-use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
-use Sunnysideup\CronJobs\Traits\BaseMethodsForRecipesAndSteps;
-use Sunnysideup\CronJobs\Traits\LogSuccessAndErrorsTrait;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use Sunnysideup\CronJobs\Api\Converters;
 use Sunnysideup\CronJobs\Api\SysLoads;
+use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
+use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 use Sunnysideup\CronJobs\Traits\BaseMethodsForAllRunners;
+use Sunnysideup\CronJobs\Traits\BaseMethodsForRecipesAndSteps;
+use Sunnysideup\CronJobs\Traits\LogSuccessAndErrorsTrait;
 
 abstract class SiteUpdateRecipeBaseClass
 {
@@ -29,12 +29,12 @@ abstract class SiteUpdateRecipeBaseClass
 
 
     private static $sys_load_maxes = [
-        0.9,
-        0.8,
-        0.7,
+        5, //1 minute, 4 means four cores are maxed out.
+        4, //5 minute, 4 means four cores are maxed out.
+        3, //15 minute, 4 means four cores are maxed out.
     ];
 
-    private static $ram_load_max = 0.8;
+    private static $ram_load_max = 0.9;
 
     private static $max_number_of_attempts = 7;
 

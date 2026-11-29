@@ -6,22 +6,23 @@ use Override;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\Controller;
-use Sunnysideup\CronJobs\Analysis\AnalysisBaseClass;
-use Sunnysideup\CronJobs\Admin\SiteUpdatesAdmin;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
-use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
-use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
-use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
+use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
+use Sunnysideup\CronJobs\Admin\SiteUpdatesAdmin;
+use Sunnysideup\CronJobs\Analysis\AnalysisBaseClass;
 use Sunnysideup\CronJobs\Api\WorkOutWhatToRunNext;
 use Sunnysideup\CronJobs\Model\Logs\Custom\SiteUpdateRunNext;
+use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
+use Sunnysideup\CronJobs\Model\Logs\SiteUpdateStep;
 use Sunnysideup\CronJobs\Model\SiteUpdateConfig;
+use Sunnysideup\CronJobs\Recipes\SiteUpdateRecipeBaseClass;
+use Sunnysideup\CronJobs\RecipeSteps\SiteUpdateRecipeStepBaseClass;
 
 class SiteUpdateController extends Controller
 {
@@ -46,7 +47,7 @@ class SiteUpdateController extends Controller
         ],
         [
             'Title' => 'Clear Cache: flush cache and check database',
-            'Link' => '/dev/build/?flush=1',
+            'Link' => '/?flush=1',
             'Description' => 'Flush any caches to update what the website shows (e.g. images).',
         ],
         [
@@ -81,6 +82,10 @@ class SiteUpdateController extends Controller
 
     public function runstep($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->runClassFromRequest($request);
         $link = Injector::inst()->get(SiteUpdatesAdmin::class)->getLinkForModelClass(SiteUpdateRunNext::class);
         return $this->redirect($link);
@@ -88,6 +93,10 @@ class SiteUpdateController extends Controller
 
     public function runrecipe($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->content = $this->runClassFromRequest($request);
         $link = Injector::inst()->get(SiteUpdatesAdmin::class)->getLinkForModelClass(SiteUpdateRunNext::class);
         return $this->redirect($link);
@@ -95,6 +104,10 @@ class SiteUpdateController extends Controller
 
     public function stopsiteupdates($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->setUpdatesOnOrOff(true);
 
         return [];
@@ -102,21 +115,44 @@ class SiteUpdateController extends Controller
 
     public function startsiteupdates($request)
     {
+        if ($failure = $this->checkSecurityToken($request)) {
+            return $failure;
+        }
+
         $this->setUpdatesOnOrOff(false);
 
         return [];
     }
 
 
+    /**
+     * These actions change things and are triggered by a link: they need to carry a valid security token (CSRF).
+     *
+     * @return null|\SilverStripe\Control\HTTPResponse null if all is fine
+     */
+    protected function checkSecurityToken(HTTPRequest $request)
+    {
+        if (Director::is_cli() || SecurityToken::inst()->checkRequest($request)) {
+            return null;
+        }
+
+        return $this->httpError(400, 'Invalid or missing security token. Please go back and use the link on the review page.');
+    }
+
     public function EmergencyLinks()
     {
         $array = $this->config()->get('emergency_array');
         $doSet = ArrayList::create();
         foreach ($array as $key => $item) {
+            $link = $item['Link'];
+            if (in_array($link, ['startsiteupdates', 'stopsiteupdates'], true)) {
+                $link = SecurityToken::inst()->addToUrl($link);
+            }
+
             $doSet->push(
                 ArrayData::create([
                     'Title' => $item['Title'],
-                    'Link' => $item['Link'],
+                    'Link' => $link,
                     'Description' => $item['Description'] ?? '',
                 ])
             );

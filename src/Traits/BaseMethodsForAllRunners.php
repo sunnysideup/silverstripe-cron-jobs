@@ -4,6 +4,7 @@ namespace Sunnysideup\CronJobs\Traits;
 
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Security\SecurityToken;
 use Sunnysideup\CronJobs\Control\SiteUpdateController;
 
 trait BaseMethodsForAllRunners
@@ -13,7 +14,13 @@ trait BaseMethodsForAllRunners
     public function Link(?string $action = null): string
     {
         $action = $this->getAction();
-        return SiteUpdateController::my_link($action . '/' . $this->getEscapedClassName() . '/');
+        $link = SiteUpdateController::my_link($action . '/' . $this->getEscapedClassName() . '/');
+        // the actions that change things (run a step / recipe) need a security token (CSRF)
+        if ($action !== 'runanalysis') {
+            $link = SecurityToken::inst()->addToUrl($link);
+        }
+
+        return $link;
     }
 
     public static function inst()
