@@ -122,3 +122,7 @@ class MyFirstUpdateStep extends SiteUpdateRecipeStepBaseClass
 ```shell
 * * * * * vendor/bin/sake dev/tasks/site-update-run > /dev/null 2>&1
 ```
+
+## Outstanding issues (Silverstripe 6 review)
+
+- src/Control/SiteUpdateController.php: runanalysis action has no CSRF token and class from URL is not restricted to runner subclasses (ADMIN only) - minor

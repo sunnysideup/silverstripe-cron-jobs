@@ -48,6 +48,7 @@ class SiteUpdateRun extends BuildTask
             echo PHP_EOL . $message . PHP_EOL;
         }
         $forceRun = false;
+        $outcome = false;
         // recipe already set ...
         if (!$this->recipe && $input->getOption('recipe')) {
             // get variable
