@@ -13,6 +13,7 @@
     ],
     "license": "BSD-3-Clause",
     "require": {
+        "php": "^8.3",
         "silverstripe/framework": "^6.0",
         "silverstripe/admin": "^3.0",
         "sunnysideup/cms-niceties": "^7.0",

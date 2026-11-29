@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\CronJobs\Traits;
 
+use RuntimeException;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Model\ArrayData;
 use Sunnysideup\CronJobs\Model\Logs\SiteUpdate;
@@ -158,9 +159,8 @@ trait BaseMethodsForRecipesAndSteps
 
         if ($asTs) {
             return 0;
-        } else {
-            return 'Never Ran Successfully';
         }
+        return 'Never Ran Successfully';
     }
 
     public function listOfLogsForThisRecipeOrStep(): ?DataList
@@ -448,7 +448,7 @@ trait BaseMethodsForRecipesAndSteps
             $this->mySiteUpdateID = (int) $this->log->ID;
             $this->log->NumberOfStepsExpectecToRun = count($this->getProposedSteps());
         } else {
-            user_error('No SiteUpdateID provided and this is not a SiteUpdate class.', E_USER_ERROR);
+            throw new RuntimeException('No SiteUpdateID provided and this is not a SiteUpdate class.');
         }
 
         $id = $this->log->write();

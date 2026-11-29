@@ -3,7 +3,6 @@
 namespace Sunnysideup\CronJobs\Recipes;
 
 use SilverStripe\Model\List\ArrayList;
-use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injector;
@@ -322,7 +321,8 @@ abstract class SiteUpdateRecipeBaseClass
                             if ($this->canRunNowBasedOnWhatElseIsRunning($verbose)) {
                                 if ($this->canRunNowBasedOnSysLoad($verbose)) {
                                     return true;
-                                } elseif ($verbose || $returnReason) {
+                                }
+                                if ($verbose || $returnReason) {
                                     $whyNot = 'of system load';
                                 }
                             } elseif ($verbose || $returnReason) {
@@ -427,11 +427,11 @@ abstract class SiteUpdateRecipeBaseClass
         //     $this->logAnything(
         //         '-- Another version is currently running ? '. ($this->AnotherVersionIsCurrentlyRunning() ? 'YES' : 'NO').'.'
         //     );
-
         // }
         if ($this->IsAnythingRunning($verbose) === false) {
             return true;
-        } elseif ($this->canRunAtTheSameTimeAsOtherRecipes() || $this->ignoreWhatElseIsRunning) {
+        }
+        if ($this->canRunAtTheSameTimeAsOtherRecipes() || $this->ignoreWhatElseIsRunning) {
             // two of the same should never run
             return $this->AnotherVersionIsCurrentlyRunning() === false;
         }
@@ -461,12 +461,10 @@ abstract class SiteUpdateRecipeBaseClass
             $ramLoad =  SysLoads::get_ram_usage_as_percent_of_total_available();
             if ($ramLoad < Config::inst()->get(static::class, 'ram_load_max')) {
                 return true;
-            } else {
-                return 'RAM load is too high: ' . $ramLoad;
             }
-        } else {
-            return 'System load is too high: ' . implode(', ', $sysLoad);
+            return 'RAM load is too high: ' . $ramLoad;
         }
+        return 'System load is too high: ' . implode(', ', $sysLoad);
     }
 
 
@@ -477,7 +475,7 @@ abstract class SiteUpdateRecipeBaseClass
      * @param mixed $verbose
      * @return bool
      */
-    public function run(?HttpRequest $request = null, ?bool $verbose = true): bool
+    public function run(mixed $request = null, ?bool $verbose = true): bool
     {
         $this->logHeader('Start Recipe ' . $this->getType() . ' at ' . date('l jS \of F Y h:i:s A'));
         $errors = 0;
@@ -611,14 +609,12 @@ abstract class SiteUpdateRecipeBaseClass
                 $this->logHeader('--- Finished ' . $obj->getTitle());
 
                 return $obj;
-            } else {
-                $this->logAnything('Not allowed to run: ' . $className . ' as a step');
-                return null;
             }
-        } else {
-            $this->logAnything('Could not find: ' . $className . ' as a step', 'deleted');
+            $this->logAnything('Not allowed to run: ' . $className . ' as a step');
             return null;
         }
+        $this->logAnything('Could not find: ' . $className . ' as a step', 'deleted');
+        return null;
     }
 
     public function getLogClassName(): string

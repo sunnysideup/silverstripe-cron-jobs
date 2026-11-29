@@ -112,9 +112,8 @@ class SiteUpdateRun extends BuildTask
             }
 
             return $obj->run($input);
-        } else {
-            user_error('Could not inst() class ' . $this->recipe);
         }
+        user_error('Could not inst() class ' . $this->recipe);
 
         return false;
     }
