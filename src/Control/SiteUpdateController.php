@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\CronJobs\Control;
 
+use SilverStripe\Control\HTTPResponse;
 use Override;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Model\ArrayData;
@@ -128,7 +129,7 @@ class SiteUpdateController extends Controller
     /**
      * These actions change things and are triggered by a link: they need to carry a valid security token (CSRF).
      *
-     * @return null|\SilverStripe\Control\HTTPResponse null if all is fine
+     * @return null|HTTPResponse null if all is fine
      */
     protected function checkSecurityToken(HTTPRequest $request)
     {
